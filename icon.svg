@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<rect width="512" height="512" fill="#0f4c81"/>
+<rect width="512" height="512" fill="#0b5d3b"/>
 <rect x="96" y="136" width="320" height="240" rx="28" fill="#ffffff"/>
-<rect x="110" y="150" width="292" height="212" rx="18" fill="none" stroke="#101a22" stroke-width="10"/>
-<text x="256" y="302" font-family="Helvetica, Arial, sans-serif" font-size="130" font-weight="bold" font-style="italic" text-anchor="middle" fill="#101a22">Ga</text>
+<rect x="110" y="150" width="292" height="212" rx="18" fill="none" stroke="#10201a" stroke-width="10"/>
+<text x="256" y="302" font-family="Helvetica, Arial, sans-serif" font-size="130" font-weight="bold" font-style="italic" text-anchor="middle" fill="#10201a">Ga</text>
 </svg>
