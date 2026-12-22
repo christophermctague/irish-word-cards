@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Irish word cards</title>
+<meta name="claude:search" content="A flashcard app for learning 100 everyday Irish (Gaeilge) nouns. Tap a full-screen card to turn it from English to Irish, with pronunciation, an example sentence and a link to recordings. Known words fade from green to amber to red as time passes since the last check. Styled like Irish road signs. Also: vocabulary trainer, spaced repetition, cue cards.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Irish cards">
+<meta name="theme-color" content="#0f4c81">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,600;0,800;1,600;1,800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1a28);--ink:light-dark(#101a22,#f2f6f9);--dim:light-dark(#51606c,#a9bac8);--line:light-dark(#d5dde3,#294258);--blue:#0f4c81;
+--g:#1c8a4a;--a:#f2a900;--r:#c8232c;--n:light-dark(#bcc8d1,#3b5266)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:48px;border-radius:8px;border:2px solid currentColor;background:none;padding:8px 16px;font-weight:600}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}[hidden]{display:none!important}
+header{background:var(--blue);color:#fff;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 28px}
+header>div,main{max-width:680px;margin:auto}
+h1{font-size:20px;margin:0;font-weight:600}
+#count{font-size:clamp(34px,10vw,52px);font-weight:800;line-height:1.05;margin:12px 0 18px}
+#bar{display:flex;height:16px;border-radius:4px;overflow:hidden;background:#fff3}#bar i{display:block}
+#key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 20px;font-size:15px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:1px solid #fff8}
+.g{background:var(--g)}.a{background:var(--a)}.r{background:var(--r)}
+.go{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mix{grid-column:1/-1;background:#fff;color:var(--blue);border-color:#fff;font-size:20px;font-weight:800;min-height:60px}
+button:disabled{opacity:.5;cursor:default}
+main{padding:20px 16px calc(32px + env(safe-area-inset-bottom,0px))}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tabs button{border-color:var(--line)}.tabs [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{width:100%;height:48px;margin:12px 0 4px;border:2px solid var(--line);border-radius:8px;background:none;padding:0 14px}
+#list button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;padding:10px 0;font-weight:400}
+#list span{flex:1}#list b{display:block;font-style:italic;font-size:19px;line-height:1.25}#list small{font-size:15px;color:var(--dim)}
+#list em{font-style:normal;font-weight:600;font-size:14px;padding:3px 9px;border-radius:5px;color:#fff;white-space:nowrap}#list em.a{color:#101a22}
+.empty,#save{color:var(--dim);font-size:15px}#backup{display:flex;gap:10px;flex-wrap:wrap}
+#deck{position:fixed;inset:0;z-index:9;background:var(--blue);color:#fff;display:flex;flex-direction:column;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+.top{display:flex;align-items:center;justify-content:space-between}.top button{border:0;padding:8px}
+#card{flex:1;min-height:0;perspective:1400px;cursor:pointer;border-radius:18px;-webkit-tap-highlight-color:transparent}
+#turn{position:relative;height:100%;transform-style:preserve-3d;transition:transform .45s}#card.f #turn{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;background:#fff;color:#101a22;border:5px solid #101a22;outline:5px solid #fff;outline-offset:-1px;margin:5px;display:flex;overflow-y:auto;padding:20px;text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.face>div{margin:auto;width:100%;max-width:560px}.back{transform:rotateY(180deg)}
+.big{font-size:clamp(38px,12vw,76px);line-height:1.08;font-weight:800;margin:0;overflow-wrap:break-word}.back .big{font-style:italic}
+.face p{margin:6px 0}.say{font-size:20px;color:#0f4c81;font-weight:600}.ex{border-top:2px solid #101a22;margin-top:20px;padding-top:16px}
+.ex p:first-child{font-size:23px;font-style:italic;font-weight:600;line-height:1.3}.ex .say{font-size:17px}
+.face a{display:inline-flex;align-items:center;min-height:48px;margin-top:12px;padding:6px 18px;border-radius:8px;background:#0f4c81;color:#fff;font-weight:600;text-decoration:none}
+.hint{color:#51606c;font-size:15px}
+#ans{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:60px}#ans button{font-size:18px;min-height:60px}#yes{background:#fff;color:var(--blue);border-color:#fff}
+#done{margin:auto;text-align:center;display:grid;gap:12px;width:100%;max-width:360px}#done h2{font-size:40px;margin:0;line-height:1.05}#done p{margin:0 0 12px}
+@media(prefers-reduced-motion:reduce){#turn{transition:none}}
+</style></head><body>
+<div id="home"><header><div><h1>Irish word cards</h1><div id="count"></div><div id="bar"></div><div id="key"></div>
+<div class="go"><button id="mix">Practise</button><button id="chk">Check known</button><button id="new">New words</button></div></div></header>
+<main><div class="tabs"><button id="tk">Known</button><button id="tl">To learn</button></div>
+<input id="q" type="search" placeholder="Search Irish or English" aria-label="Search words" autocomplete="off">
+<div id="list"></div><p id="save" role="status"></p>
+<div id="backup" hidden><button id="exp">Back up</button><button id="imp">Restore</button><input id="file" type="file" accept=".json,application/json" hidden></div></main></div>
+<div id="deck" role="dialog" aria-modal="true" aria-label="Cards" hidden>
+<div class="top"><button id="x">Close</button><span id="pos"></span><button id="undo">Undo</button></div>
+<div id="card" tabindex="0" role="group" aria-label="Card. Tap or press space to turn."><div id="turn">
+<div class="face front"><div><p class="big" id="en"></p><p class="hint">Tap to turn</p></div></div>
+<div class="face back"><div><p class="big" id="ir" lang="ga"></p><p class="say" id="sy"></p>
+<div class="ex"><p id="ex" lang="ga"></p><p class="say" id="es"></p><p id="ee"></p></div>
+<a id="snd" target="_blank" rel="noopener">Hear it on teanglann.ie</a></div></div></div></div>
+<div id="ans"><button id="no"></button><button id="yes"></button></div>
+<div id="done" hidden><h2>Round done</h2><p id="sum"></p><button id="more">Another round</button><button id="end">Back to list</button></div></div>
+<script src="words.js"></script>
+<script>{
+const $=i=>document.getElementById(i),W=window.WORDS,by=Object.fromEntries(W.map(w=>[w.id,w])),KEY='irish-cards-v1';
+const GREEN=3,AMBER=7; // days since last marked known: up to 3 green, up to 7 amber, then red
+const inClaude=!!window.claude?.use;
+let st={},tab='tl',mode='mix',queue=[],at=0,hist=[],again=new Set(),tally={},col=null,saveMsg='';
+const ok=v=>v&&typeof v.k==='boolean'&&Number.isFinite(v.t)&&Number.isFinite(v.u);
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const i in s)if(ok(s[i]))st[i]=s[i]}catch{}
+if(W.some(w=>st[w.id]?.k))tab='tk';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const known=w=>!!st[w.id]?.k,mid=t=>new Date(t).setHours(0,0,0,0);
+const days=w=>Math.max(0,Math.round((mid(Date.now())-mid(st[w.id].t))/864e5));
+const tone=w=>{const d=days(w);return d<=GREEN?'g':d<=AMBER?'a':'r'};
+const ago=d=>d===0?'today':d===1?'yesterday':d+' days ago';
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// Random, but words not checked for longer are more likely to come up, and to come up early.
+const stale=a=>a.map(w=>[Math.random()**(1/(1+days(w)**2)),w]).sort((x,y)=>y[0]-x[0]).map(x=>x[1]);
+function local(){try{localStorage.setItem(KEY,JSON.stringify(st));return true}catch{return false}}
+const chain={};
+function push(id){if(!col)return;chain[id]=(chain[id]||Promise.resolve()).then(()=>col.doc(id).set({...st[id]})).then(()=>note('Progress saved to your Claude account.'),()=>note('Could not reach your Claude account. Progress is on this device and will sync next time.'))}
+function put(id,v){st[id]={...v,u:Date.now()};const l=local();if(!l&&!col)note('This browser is blocking storage, so progress will be lost when you close the app.');push(id)}
+function note(s){saveMsg=s;$('save').textContent=s}
+function home(){
+ const k=W.filter(known),c={g:0,a:0,r:0};k.forEach(w=>c[tone(w)]++);
+ $('count').textContent=k.length+' of '+W.length+' known';
+ $('bar').innerHTML=['g','a','r'].map(t=>`<i class="${t}" style="width:${c[t]/W.length*100}%"></i>`).join('');
+ $('key').innerHTML=[['g','fresh'],['a','check soon'],['r','overdue']].map(([t,n])=>`<span><i class="dot ${t}"></i>${c[t]} ${n}</span>`).join('');
+ $('chk').disabled=!k.length;$('new').disabled=k.length===W.length;
+ $('tk').textContent=`Known (${k.length})`;$('tl').textContent=`To learn (${W.length-k.length})`;
+ for(const t of['tk','tl'])$(t).setAttribute('aria-pressed',tab===t);
+ const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=plain($('q').value.trim());
+ let l=tab==='tk'?k.sort((x,y)=>st[x.id].t-st[y.id].t):W.filter(w=>!known(w));
+ if(q)l=l.filter(w=>plain(w.ir+' '+w.en).includes(q));
+ $('list').innerHTML=l.map(w=>`<button data-id="${w.id}"><span><b lang="ga">${esc(w.ir)}</b><small>${esc(w.en)}</small></span>${known(w)?`<em class="${tone(w)}">${ago(days(w))}</em>`:''}</button>`).join('')
+  ||`<p class="empty">${q?'No match in this list.':tab==='tk'?'No known words yet. Mark a card as known and it moves here.':'Every word is known. Keep checking them.'}</p>`;
+}
+function build(m){
+ const k=W.filter(known),n=shuffle(W.filter(w=>!known(w)));
+ if(m==='chk')return stale(k);
+ if(m==='new')return n.slice(0,10);
+ const old=stale(k).slice(0,9);return shuffle([...old,...n.slice(0,Math.max(3,8-old.length))]);
+}
+function start(m,list){mode=m;queue=(list||build(m)).map(w=>w.id);at=0;hist=[];again=new Set();tally={};if(!queue.length)return;
+ $('deck').hidden=false;$('home').inert=true;document.documentElement.style.overflow='hidden';
+ if(!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch?.(()=>{});show();$('card').focus({preventScroll:true})}
+function close(){$('deck').hidden=true;$('home').inert=false;document.documentElement.style.overflow='';if(document.fullscreenElement)document.exitFullscreen?.()?.catch?.(()=>{});home()}
+function flip(on){$('card').classList.toggle('f',on);document.querySelector('.front').inert=on;document.querySelector('.back').inert=!on;$('ans').style.visibility=on?'visible':'hidden'}
+function show(){
+ const fin=at>=queue.length;$('card').hidden=$('ans').hidden=fin;$('done').hidden=!fin;$('undo').style.visibility=hist.length?'visible':'hidden';
+ $('pos').textContent=fin?'':`${at+1} of ${queue.length}`;
+ if(fin){const v=Object.values(tally),y=v.filter(Boolean).length;$('sum').textContent=`${y} known, ${v.length-y} still to learn.`;$('more').hidden=mode==='one'||!build(mode).length;return}
+ const w=by[queue[at]],t=$('turn');t.style.transition='none';flip(false);t.offsetWidth;t.style.transition='';
+ for(const [i,p] of [['en','en'],['ir','ir'],['sy','say'],['ex','ex'],['es','exSay'],['ee','exEn']])$(i).textContent=w[p];
+ $('snd').href='https://www.teanglann.ie/en/fuaim/'+encodeURIComponent(w.look);
+ $('yes').textContent=known(w)?'Still know it':'I know it';$('no').textContent=known(w)?'Forgot it':'Not yet';
+ document.querySelectorAll('.face').forEach(f=>f.scrollTop=0);
+}
+function answer(y){
+ const id=queue[at],prev=st[id]||{k:false,t:0,u:0},h={id,prev,had:tally[id],re:false};
+ if(y||prev.k)put(id,{k:y,t:y?Date.now():prev.t});
+ if(!y&&!again.has(id)&&mode!=='one'){again.add(id);queue.push(id);h.re=true} // a miss comes back once at the end of the round
+ tally[id]=y;hist.push(h);at++;show();
+}
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;if(h.re){queue.pop();again.delete(h.id)}if(h.had===undefined)delete tally[h.id];else tally[h.id]=h.had;
+ if(st[h.id])put(h.id,{k:h.prev.k,t:h.prev.t});at--;show()};
+$('card').onclick=e=>{if(!e.target.closest('a'))flip(!$('card').classList.contains('f'))};
+addEventListener('keydown',e=>{if($('deck').hidden)return;if(e.key==='Escape')close();
+ else if(e.target===$('card')&&(e.key===' '||e.key==='Enter')){e.preventDefault();$('card').click()}});
+$('yes').onclick=()=>answer(true);$('no').onclick=()=>answer(false);$('x').onclick=$('end').onclick=close;
+$('more').onclick=()=>start(mode);
+for(const m of['mix','chk','new'])$(m).onclick=()=>start(m);
+for(const t of['tk','tl'])$(t).onclick=()=>{tab=t;home()};
+$('q').oninput=()=>{home();window.claude?.hot?.snapshot?.(()=>({tab,q:$('q').value}))};
+$('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)start('one',[by[b.dataset.id]])};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)home()});
+window.claude?.hot?.ready?.(d=>{if(d?.tab){tab=d.tab;$('q').value=d.q||'';home()}});
+addEventListener('claude:export',e=>e.detail.setRows('#list',W.map(w=>({Irish:w.ir,English:w.en,Say:w.say,Example:w.ex,Meaning:w.exEn,Status:known(w)?'Known, checked '+ago(days(w)):'To learn'}))));
+function merge(src){let n=0;for(const i in src)if(ok(src[i])&&src[i].u>(st[i]?.u||0)){const{k,t,u}=src[i];st[i]={k,t,u};n++}if(n){local();if($('deck').hidden)home()}return n}
+home();
+if(inClaude){note('Loading saved progress…');(async()=>{
+ const off='Progress is saved on this device only.';const timer=setTimeout(()=>note(off),10000);
+ try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);const id=db&&user&&await user.id();if(!id){clearTimeout(timer);return note(off)}
+  const c=db.collection('data/users/'+id);let first=true;
+  c.onSnapshot(s=>{const r={};s.docs.forEach(d=>r[d.id]=d.data());merge(r);
+   if(first&&!s.metadata?.fromCache){first=false;clearTimeout(timer);col=c;note('Progress saved to your Claude account.');for(const i in st)if(st[i].u>(r[i]?.u||0))push(i)}
+  },()=>{clearTimeout(timer);note(off)});
+ }catch{clearTimeout(timer);note(off)}})()}
+else{
+ $('backup').hidden=false;const BK=KEY+'-backup',age=()=>{let t=0;try{t=+localStorage.getItem(BK)}catch{}note('Progress is saved on this device. '+(t?'Last backup '+ago(Math.round((mid(Date.now())-mid(t))/864e5))+'.':'Not backed up yet.'))};age();
+ $('exp').onclick=async()=>{const f=new File([JSON.stringify(st)],'irish-cards-backup.json',{type:'application/json'});
+  try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+   localStorage.setItem(BK,Date.now());age()}catch(e){if(e.name!=='AbortError')note('Backup failed: '+e.message)}};
+ $('imp').onclick=()=>$('file').click();
+ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const n=merge(JSON.parse(await f.text()));note(n?`Restored ${n} words.`:'Nothing newer in that backup.')}catch{note('That file is not a backup from this app.')}};
+ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+}</script></body></html>
