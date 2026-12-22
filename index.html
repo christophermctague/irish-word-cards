@@ -24,6 +24,9 @@ h1{font-size:20px;margin:0;font-weight:600}
 #key{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 20px;font-size:15px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;border:1px solid #fff8}
 .g{background:var(--g)}.a{background:var(--a)}.r{background:var(--r)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}#topic{grid-column:1/-1}
+select{font:inherit;font-weight:600;color:#fff;width:100%;min-height:48px;border:2px solid #fff8;border-radius:8px;padding:8px 32px 8px 12px;cursor:pointer;appearance:none;-webkit-appearance:none;background:#0003 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center}
+option{color:var(--ink);background:var(--bg)}
 .go{display:grid;grid-template-columns:1fr 1fr;gap:10px}#mix{grid-column:1/-1;background:#fff;color:var(--green);border-color:#fff;font-size:20px;font-weight:800;min-height:60px}
 button:disabled{opacity:.5;cursor:default}
 main{padding:20px 16px calc(32px + env(safe-area-inset-bottom,0px))}
@@ -39,16 +42,26 @@ main{padding:20px 16px calc(32px + env(safe-area-inset-bottom,0px))}
 #turn{position:relative;height:100%;transform-style:preserve-3d;transition:transform .45s}#card.f #turn{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border-radius:18px;background:#fff;color:#10201a;border:5px solid #10201a;outline:5px solid #fff;outline-offset:-1px;margin:5px;display:flex;overflow-y:auto;padding:20px;text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .face>div{margin:auto;width:100%;max-width:560px}.back{transform:rotateY(180deg)}
-.big{font-size:clamp(38px,12vw,76px);line-height:1.08;font-weight:800;margin:0;overflow-wrap:break-word}.back .big{font-style:italic}
+.big{font-size:clamp(38px,12vw,76px);line-height:1.08;font-weight:800;margin:0;overflow-wrap:break-word}.big:lang(ga){font-style:italic}.topic{font-size:15px;font-weight:600;color:#50635a}
 .face p{margin:6px 0}.say{font-size:20px;color:#0b5d3b;font-weight:600}.ex{border-top:2px solid #10201a;margin-top:20px;padding-top:16px}
 .ex p:first-child{font-size:23px;font-style:italic;font-weight:600;line-height:1.3}.ex .say{font-size:17px}
 .face a{display:inline-flex;align-items:center;min-height:48px;margin-top:12px;padding:6px 18px;border-radius:8px;background:#0b5d3b;color:#fff;font-weight:600;text-decoration:none}
 .hint{color:#50635a;font-size:15px}
 #ans{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:60px}#ans button{font-size:18px;min-height:60px}#yes{background:#fff;color:var(--green);border-color:#fff}
+#type{display:grid;gap:10px}#type>div{display:flex;gap:6px}#type button{padding:8px 12px}
+#fadas{display:contents}#fadas button{flex:1;padding:0;font-size:20px;min-width:34px}#type #skip{flex:0 0 auto;white-space:nowrap;padding:8px 10px}
+#in{flex:1;height:56px;border:3px solid #fff;border-radius:8px;background:#fff;color:#10201a;padding:0 14px;font-size:20px;font-weight:600}#in:focus{outline:3px solid var(--a);outline-offset:0}
+#chkb,#next{background:#fff;color:var(--green);border-color:#fff}
+#res{display:grid;gap:10px}#verdict{margin:0;padding:10px 14px;border-radius:8px;color:#10201a;font-weight:600;text-align:center;overflow-wrap:anywhere}.ok{background:#7be0a3}.no{background:#ff9a92}
+#res div{display:flex;gap:10px}#res button{flex:1;min-height:60px;font-size:18px}
+#deck.typing .front .big{font-size:clamp(32px,10vw,60px)}#deck.typing .front{padding:12px 20px}
 #done{margin:auto;text-align:center;display:grid;gap:12px;width:100%;max-width:360px}#done h2{font-size:40px;margin:0;line-height:1.05}#done p{margin:0 0 12px}
 @media(prefers-reduced-motion:reduce){#turn{transition:none}}
 </style></head><body>
 <div id="home"><header><div><h1>Irish word cards</h1><div id="count"></div><div id="bar"></div><div id="key"></div>
+<div class="opts"><select id="topic" aria-label="Topic"></select>
+<select id="dir" aria-label="Direction"><option value="ei">English to Irish</option><option value="ie">Irish to English</option></select>
+<select id="how" aria-label="How to answer"><option value="flip">Turn card</option><option value="type">Type answer</option></select></div>
 <div class="go"><button id="mix">Practise</button><button id="chk">Check known</button><button id="new">New words</button></div></div></header>
 <main><div class="tabs"><button id="tk">Known</button><button id="tl">To learn</button></div>
 <input id="q" type="search" placeholder="Search Irish or English" aria-label="Search words" autocomplete="off">
@@ -57,18 +70,33 @@ main{padding:20px 16px calc(32px + env(safe-area-inset-bottom,0px))}
 <div id="deck" role="dialog" aria-modal="true" aria-label="Cards" hidden>
 <div class="top"><button id="x">Close</button><span id="pos"></span><button id="undo">Undo</button></div>
 <div id="card" tabindex="0" role="group" aria-label="Card. Tap or press space to turn."><div id="turn">
-<div class="face front"><div><p class="big" id="en"></p><p class="hint">Tap to turn</p></div></div>
-<div class="face back"><div><p class="big" id="ir" lang="ga"></p><p class="say" id="sy"></p>
+<div class="face front"><div><p class="topic" id="tp"></p><p class="big" id="fw"></p><p class="say" id="fs" lang="ga"></p><p class="hint" id="hint"></p></div></div>
+<div class="face back"><div><p class="big" id="bw"></p><p class="say" id="bs"></p>
 <div class="ex"><p id="ex" lang="ga"></p><p class="say" id="es"></p><p id="ee"></p></div>
 <a id="snd" target="_blank" rel="noopener">Hear it on teanglann.ie</a></div></div></div></div>
 <div id="ans"><button id="no"></button><button id="yes"></button></div>
+<form id="type" autocomplete="off" hidden><div><span id="fadas"></span><button type="button" id="skip">Don’t know</button></div>
+<div><input id="in" type="text" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go"><button id="chkb">Check</button></div></form>
+<div id="res" hidden><p id="verdict" role="status"></p><div><button id="over">I was right</button><button id="next">Next</button></div></div>
 <div id="done" hidden><h2>Round done</h2><p id="sum"></p><button id="more">Another round</button><button id="end">Back to list</button></div></div>
 <script src="words.js"></script>
 <script>{
 const $=i=>document.getElementById(i),W=window.WORDS,by=Object.fromEntries(W.map(w=>[w.id,w])),KEY='irish-cards-v1';
 const GREEN=3,AMBER=7; // days since last marked known: up to 3 green, up to 7 amber, then red
 const inClaude=!!window.claude?.use;
-let st={},tab='tl',mode='mix',queue=[],at=0,hist=[],again=new Set(),tally={},col=null,saveMsg='';
+let st={},tab='tl',mode='mix',queue=[],at=0,hist=[],again=new Set(),tally={},col=null,saveMsg='',pending=null; // pending: a typed answer that has been checked but not saved yet
+const TOPICS=[...new Set(W.map(w=>w.topic))].filter(Boolean),OPT='irish-cards-options';
+const opt={topic:'',dir:'ei',how:'flip'};
+try{const o=JSON.parse(localStorage.getItem(OPT)||'{}');if(TOPICS.includes(o.topic))opt.topic=o.topic;if(o.dir==='ie')opt.dir='ie';if(o.how==='type')opt.how='type'}catch{}
+const pool=()=>opt.topic?W.filter(w=>w.topic===opt.topic):W,typing=()=>opt.how==='type';
+const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+// Capitals, punctuation and extra spaces never matter. Fadas do.
+const tidy=s=>s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const noThe=s=>tidy(s).replace(/^(the|an|a) (?=.)/,'');
+function right(w,v){
+ if(opt.dir==='ei')return tidy(v)===tidy(w.ir);
+ const en=w.en.replace(/\(.*?\)/g,'');return [en,...en.split('/')].some(x=>noThe(x)===noThe(v));
+}
 const ok=v=>v&&typeof v.k==='boolean'&&Number.isFinite(v.t)&&Number.isFinite(v.u);
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const i in s)if(ok(s[i]))st[i]=s[i]}catch{}
 if(W.some(w=>st[w.id]?.k))tab='tk';
@@ -86,60 +114,82 @@ function push(id){if(!col)return;chain[id]=(chain[id]||Promise.resolve()).then((
 function put(id,v){st[id]={...v,u:Date.now()};const l=local();if(!l&&!col)note('This browser is blocking storage, so progress will be lost when you close the app.');push(id)}
 function note(s){saveMsg=s;$('save').textContent=s}
 function home(){
- const k=W.filter(known),c={g:0,a:0,r:0};k.forEach(w=>c[tone(w)]++);
- $('count').textContent=k.length+' of '+W.length+' known';
- $('bar').innerHTML=['g','a','r'].map(t=>`<i class="${t}" style="width:${c[t]/W.length*100}%"></i>`).join('');
+ const P=pool(),k=P.filter(known),c={g:0,a:0,r:0};k.forEach(w=>c[tone(w)]++);
+ $('count').textContent=k.length+' of '+P.length+' known';
+ $('bar').innerHTML=['g','a','r'].map(t=>`<i class="${t}" style="width:${c[t]/P.length*100}%"></i>`).join('');
  $('key').innerHTML=[['g','fresh'],['a','check soon'],['r','overdue']].map(([t,n])=>`<span><i class="dot ${t}"></i>${c[t]} ${n}</span>`).join('');
- $('chk').disabled=!k.length;$('new').disabled=k.length===W.length;
- $('tk').textContent=`Known (${k.length})`;$('tl').textContent=`To learn (${W.length-k.length})`;
+ $('chk').disabled=!k.length;$('new').disabled=k.length===P.length;
+ $('tk').textContent=`Known (${k.length})`;$('tl').textContent=`To learn (${P.length-k.length})`;
  for(const t of['tk','tl'])$(t).setAttribute('aria-pressed',tab===t);
- const plain=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),q=plain($('q').value.trim());
- let l=tab==='tk'?k.sort((x,y)=>st[x.id].t-st[y.id].t):W.filter(w=>!known(w));
+ const q=plain($('q').value.trim());
+ let l=tab==='tk'?k.sort((x,y)=>st[x.id].t-st[y.id].t):P.filter(w=>!known(w));
  if(q)l=l.filter(w=>plain(w.ir+' '+w.en).includes(q));
  $('list').innerHTML=l.map(w=>`<button data-id="${w.id}"><span><b lang="ga">${esc(w.ir)}</b><small>${esc(w.en)}</small></span>${known(w)?`<em class="${tone(w)}">${ago(days(w))}</em>`:''}</button>`).join('')
-  ||`<p class="empty">${q?'No match in this list.':tab==='tk'?'No known words yet. Mark a card as known and it moves here.':'Every word is known. Keep checking them.'}</p>`;
+  ||`<p class="empty">${q?'No match in this list.':tab==='tk'?'No known words yet. Mark a card as known and it moves here.':'Every word here is known. Keep checking them.'}</p>`;
 }
 function build(m){
- const k=W.filter(known),n=shuffle(W.filter(w=>!known(w)));
+ const k=pool().filter(known),n=shuffle(pool().filter(w=>!known(w)));
  if(m==='chk')return stale(k);
  if(m==='new')return n.slice(0,10);
  const old=stale(k).slice(0,9);return shuffle([...old,...n.slice(0,Math.max(3,8-old.length))]);
 }
 function start(m,list){mode=m;queue=(list||build(m)).map(w=>w.id);at=0;hist=[];again=new Set();tally={};if(!queue.length)return;
  $('deck').hidden=false;$('home').inert=true;document.documentElement.style.overflow='hidden';
- if(!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch?.(()=>{});show();$('card').focus({preventScroll:true})}
-function close(){$('deck').hidden=true;$('home').inert=false;document.documentElement.style.overflow='';if(document.fullscreenElement)document.exitFullscreen?.()?.catch?.(()=>{});home()}
+ if(!document.fullscreenElement)document.documentElement.requestFullscreen?.()?.catch?.(()=>{});$('deck').classList.toggle('typing',typing());fit();show();if(!typing())$('card').focus({preventScroll:true})}
+function close(){if(pending!==null)record(pending);pending=null;$('in').blur();$('deck').hidden=true;$('home').inert=false;document.documentElement.style.overflow='';if(document.fullscreenElement)document.exitFullscreen?.()?.catch?.(()=>{});home()}
 function flip(on){$('card').classList.toggle('f',on);document.querySelector('.front').inert=on;document.querySelector('.back').inert=!on;$('ans').style.visibility=on?'visible':'hidden'}
 function show(){
- const fin=at>=queue.length;$('card').hidden=$('ans').hidden=fin;$('done').hidden=!fin;$('undo').style.visibility=hist.length?'visible':'hidden';
+ pending=null;const fin=at>=queue.length;$('card').hidden=fin;$('ans').hidden=fin||typing();$('type').hidden=fin||!typing();$('res').hidden=true;$('done').hidden=!fin;$('undo').style.visibility=hist.length?'visible':'hidden';
  $('pos').textContent=fin?'':`${at+1} of ${queue.length}`;
- if(fin){const v=Object.values(tally),y=v.filter(Boolean).length;$('sum').textContent=`${y} known, ${v.length-y} still to learn.`;$('more').hidden=mode==='one'||!build(mode).length;return}
+ if(fin){const v=Object.values(tally),y=v.filter(Boolean).length;$('sum').textContent=`${y} known, ${v.length-y} still to learn.`;$('more').hidden=mode==='one'||!build(mode).length;$($('more').hidden?'end':'more').focus({preventScroll:true});return}
  const w=by[queue[at]],t=$('turn');t.style.transition='none';flip(false);t.offsetWidth;t.style.transition='';
- for(const [i,p] of [['en','en'],['ir','ir'],['sy','say'],['ex','ex'],['es','exSay'],['ee','exEn']])$(i).textContent=w[p];
+ const ie=opt.dir==='ie';
+ $('fw').textContent=ie?w.ir:w.en;$('fw').lang=ie?'ga':'en';$('fs').textContent=ie?w.say:'';
+ $('bw').textContent=ie?w.en:w.ir;$('bw').lang=ie?'en':'ga';$('bs').textContent=ie?w.ir+' · '+w.say:w.say;
+ $('tp').textContent=w.topic||'';$('hint').textContent=typing()?(ie?'Type the English':'Type the Irish'):'Tap to turn';
+ for(const [i,p] of [['ex','ex'],['es','exSay'],['ee','exEn']])$(i).textContent=w[p];
  $('snd').href='https://www.teanglann.ie/en/fuaim/'+encodeURIComponent(w.look);
  $('yes').textContent=known(w)?'Still know it':'I know it';$('no').textContent=known(w)?'Forgot it':'Not yet';
  document.querySelectorAll('.face').forEach(f=>f.scrollTop=0);
+ if(typing()){const i=$('in');i.value='';i.lang=ie?'en':'ga';i.placeholder=ie?'English':'Irish';i.setAttribute('aria-label',$('hint').textContent);$('fadas').hidden=ie;
+  i.focus({preventScroll:true})} // iPhones only open the keyboard if this runs straight from a tap, so never delay it
 }
-function answer(y){
+function reveal(y,msg){pending=y;$('type').hidden=true;$('res').hidden=false;$('undo').style.visibility='hidden';$('over').hidden=y;
+ $('verdict').className=y?'ok':'no';$('verdict').textContent=msg;flip(true);$('next').focus({preventScroll:true})}
+$('type').onsubmit=e=>{e.preventDefault();const v=$('in').value.trim(),w=by[queue[at]];if(!v)return $('in').focus();
+ if(right(w,v))return reveal(true,'Correct');
+ reveal(false,(opt.dir==='ei'&&plain(tidy(v))===plain(tidy(w.ir))?'Not correct: check the fadas. ':'Not correct. ')+'You typed “'+v+'”')};
+$('skip').onclick=()=>reveal(false,'Not known yet');
+$('next').onclick=()=>answer(pending);$('over').onclick=()=>answer(true);
+$('fadas').innerHTML=[...'áéíóú'].map(c=>`<button type="button" aria-label="${c}">${c}</button>`).join('');
+$('type').addEventListener('pointerdown',e=>{if(e.target.closest('#fadas button'))e.preventDefault()}); // keep the keyboard open
+$('fadas').onclick=e=>{const b=e.target.closest('button'),i=$('in');if(b){i.setRangeText(b.textContent,i.selectionStart,i.selectionEnd,'end');i.focus({preventScroll:true})}};
+// Keep the cards and the answer box above the on-screen keyboard.
+function fit(){const v=window.visualViewport,d=$('deck').style;if(!v||v.scale>1.01){d.height=d.top='';return}d.height=v.height+'px';d.top=v.offsetTop+'px'}
+for(const t of['resize','scroll'])window.visualViewport?.addEventListener(t,()=>{if(!$('deck').hidden)fit()});
+function answer(y){record(y);show()}
+function record(y){
  const id=queue[at],prev=st[id]||{k:false,t:0,u:0},h={id,prev,had:tally[id],re:false};
  if(y||prev.k)put(id,{k:y,t:y?Date.now():prev.t});
  if(!y&&!again.has(id)&&mode!=='one'){again.add(id);queue.push(id);h.re=true} // a miss comes back once at the end of the round
- tally[id]=y;hist.push(h);at++;show();
+ tally[id]=y;hist.push(h);at++;
 }
 $('undo').onclick=()=>{const h=hist.pop();if(!h)return;if(h.re){queue.pop();again.delete(h.id)}if(h.had===undefined)delete tally[h.id];else tally[h.id]=h.had;
  if(st[h.id])put(h.id,{k:h.prev.k,t:h.prev.t});at--;show()};
-$('card').onclick=e=>{if(!e.target.closest('a'))flip(!$('card').classList.contains('f'))};
+$('card').onclick=e=>{if(!e.target.closest('a')&&(!typing()||pending!==null))flip(!$('card').classList.contains('f'))};
 addEventListener('keydown',e=>{if($('deck').hidden)return;if(e.key==='Escape')close();
  else if(e.target===$('card')&&(e.key===' '||e.key==='Enter')){e.preventDefault();$('card').click()}});
 $('yes').onclick=()=>answer(true);$('no').onclick=()=>answer(false);$('x').onclick=$('end').onclick=close;
 $('more').onclick=()=>start(mode);
 for(const m of['mix','chk','new'])$(m).onclick=()=>start(m);
 for(const t of['tk','tl'])$(t).onclick=()=>{tab=t;home()};
+$('topic').innerHTML='<option value="">All topics</option>'+TOPICS.map(t=>`<option value="${esc(t)}">${esc(t)} (${W.filter(w=>w.topic===t).length})</option>`).join('');
+for(const i of['topic','dir','how']){$(i).value=opt[i];$(i).onchange=e=>{opt[i]=e.target.value;try{localStorage.setItem(OPT,JSON.stringify(opt))}catch{}home()}}
 $('q').oninput=()=>{home();window.claude?.hot?.snapshot?.(()=>({tab,q:$('q').value}))};
 $('list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)start('one',[by[b.dataset.id]])};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)home()});
 window.claude?.hot?.ready?.(d=>{if(d?.tab){tab=d.tab;$('q').value=d.q||'';home()}});
-addEventListener('claude:export',e=>e.detail.setRows('#list',W.map(w=>({Irish:w.ir,English:w.en,Say:w.say,Example:w.ex,Meaning:w.exEn,Status:known(w)?'Known, checked '+ago(days(w)):'To learn'}))));
+addEventListener('claude:export',e=>e.detail.setRows('#list',W.map(w=>({Irish:w.ir,English:w.en,Topic:w.topic,Say:w.say,Example:w.ex,Meaning:w.exEn,Status:known(w)?'Known, checked '+ago(days(w)):'To learn'}))));
 function merge(src){let n=0;for(const i in src)if(ok(src[i])&&src[i].u>(st[i]?.u||0)){const{k,t,u}=src[i];st[i]={k,t,u};n++}if(n){local();if($('deck').hidden)home()}return n}
 home();
 if(inClaude){note('Loading saved progress…');(async()=>{
